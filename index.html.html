@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mostafa M. Ramadan - مطور ومصمم</title>
+    <!-- تضمين Tailwind CSS وتهيئة الوضع الداكن -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // تهيئة Tailwind للسماح بالوضع الداكن كفئة
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+    <!-- تضمين خط Inter الذي يدعم العربية -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        /* الأنماط العامة للخلفية في الوضع الفاتح والداكن */
+        body {
+            background-color: #f7f7f7;
+            color: #1f2937;
+        }
+        .dark body {
+            background-color: #111827;
+            color: #f3f4f6;
+        }
+        /* تصميم حقول التحرير */
+        [contenteditable="true"]:focus {
+            outline: 2px solid #3b82f6; /* لون أزرق عند التركيز */
+            outline-offset: 4px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+        /* نمط السهم الصغير لليسار */
+        .arrow-link {
+            transition: transform 0.3s;
+        }
+        .arrow-link:hover {
+            transform: translateX(-5px);
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- شريط التنقل (Navbar) -->
+    <nav class="sticky top-0 z-40 bg-white shadow-md dark:bg-gray-900 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- الشعار/الاسم -->
+                <div class="flex-shrink-0">
+                    <span class="text-2xl font-bold text-gray-900 dark:text-white">Mostafa M. Ramadan</span>
+                </div>
+                <!-- الروابط والتفاعلات -->
+                <div class="flex items-center space-x-4 space-x-reverse">
+                    <a href="#about" class="text-gray-600 hover:text-indigo-600 dark:text-gray-300 dark:hover:text-indigo-400 px-3 py-2 rounded-md text-sm font-medium transition duration-150">عني</a>
+                    <a href="#skills" class="text-gray-600 hover:text-indigo-600 dark:text-gray-300 dark:hover:text-indigo-400 px-3 py-2 rounded-md text-sm font-medium transition duration-150">المهارات</a>
+                    <a href="#projects" class="text-gray-600 hover:text-indigo-600 dark:text-gray-300 dark:hover:text-indigo-400 px-3 py-2 rounded-md text-sm font-medium transition duration-150">المشاريع</a>
+                    <a href="#testimonials" class="text-gray-600 hover:text-indigo-600 dark:text-gray-300 dark:hover:text-indigo-400 px-3 py-2 rounded-md text-sm font-medium transition duration-150">الآراء</a>
+                    <a href="#contact" class="text-gray-600 hover:text-indigo-600 dark:text-gray-300 dark:hover:text-indigo-400 px-3 py-2 rounded-md text-sm font-medium transition duration-150">تواصل</a>
+
+                    <!-- زر التبديل بين الوضع الفاتح/الداكن -->
+                    <button id="theme-toggle" class="p-2 rounded-full text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition duration-150">
+                        <!-- أيقونة الشمس (الوضع الفاتح) -->
+                        <svg id="sun-icon" class="h-6 w-6 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                        </svg>
+                        <!-- أيقونة القمر (الوضع الداكن) -->
+                        <svg id="moon-icon" class="h-6 w-6 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                        </svg>
+                    </button>
+
+                    <!-- أزرار المصادقة (تسجيل الدخول/الخروج) -->
+                    <button id="sign-in-button" onclick="signInWithGoogle()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-1.5 px-3 rounded-full text-sm transition duration-150 hidden">
+                        تسجيل الدخول
+                    </button>
+                    <button id="sign-out-button" onclick="signOutUser()" class="bg-red-500 hover:bg-red-600 text-white font-medium py-1.5 px-3 rounded-full text-sm transition duration-150 hidden">
+                        خروج (المدير)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- الأقسام الرئيسية -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
+
+        <!-- 1. قسم التعريف (Hero Section) -->
+        <header id="about" class="pt-8 pb-16 border-b border-gray-200 dark:border-gray-700 flex flex-col md:flex-row items-center md:items-start justify-between space-y-8 md:space-y-0 md:space-x-12 md:space-x-reverse">
+            <!-- النص والصورة -->
+            <div class="w-full md:w-3/5 text-center md:text-right">
+                <h1 id="hero-name" contenteditable="false" data-field="heroName" class="text-4xl md:text-5xl font-extrabold text-gray-900 mb-2 dark:text-white transition duration-150">Mostafa M. Ramadan</h1>
+                
+                <h2 id="hero-title" contenteditable="false" data-field="heroTitle" class="text-2xl font-semibold text-indigo-600 dark:text-indigo-400 mb-6 transition duration-150">مطور ويب / مصمم جرافيك</h2>
+                
+                <p id="hero-bio" contenteditable="false" data-field="heroBio" class="text-lg text-gray-700 dark:text-gray-300 leading-relaxed transition duration-150 mb-8">
+                    مطور ويب شغوف بالابتكار والحلول الرقمية، متخصص في بناء واجهات المستخدم الجذابة وتطوير منصات التجارة الإلكترونية. أجمع بين الدقة التقنية للمطور والحس الفني للمصمم لتقديم تجارب مستخدم متميزة وفعالة.
+                </p>
+
+                <!-- أيقونات التواصل الاجتماعي -->
+                <div class="flex justify-center md:justify-end space-x-4 space-x-reverse">
+                    <!-- LinkedIn -->
+                    <a id="linkedin-link" href="#" target="_blank" data-field="linkedinLink" contenteditable="false" class="text-gray-500 hover:text-indigo-600 dark:text-gray-400 dark:hover:text-indigo-400 transition duration-150">
+                        <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.328-4 0v5.604h-3v-11h3v1.765c1.395-2.535 6-2.355 6 2.919v6.316z"/></svg>
+                    </a>
+                    <!-- GitHub -->
+                    <a id="github-link" href="#" target="_blank" data-field="githubLink" contenteditable="false" class="text-gray-500 hover:text-indigo-600 dark:text-gray-400 dark:hover:text-indigo-400 transition duration-150">
+                        <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.082-.743.082-.73.082-.73 1.2.083 1.839 1.237 1.839 1.237 1.071 1.832 2.809 1.303 3.495.998.108-.77.419-1.303.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.652.242 2.873.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.923.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576c4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.374-12-12-12z"/></svg>
+                    </a>
+                    <!-- Facebook -->
+                    <a id="facebook-link" href="https://www.facebook.com/MostafaMahamoudRm" target="_blank" contenteditable="false" data-field="facebookLink" class="text-gray-500 hover:text-indigo-600 dark:text-gray-400 dark:hover:text-indigo-400 transition duration-150">
+                        <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M9 8h-3v4h3v12h5v-12h3.642l.358-4h-4v-1.667c0-.958.192-1.333 1.588-1.333h2.412v-3h-3.412c-4.148 0-5.588 1.58-5.588 4.667v2.333z"/></svg>
+                    </a>
+                    <!-- WhatsApp (رقم الهاتف: 01146641942) -->
+                    <a href="https://wa.me/201146641942" target="_blank" class="text-gray-500 hover:text-indigo-600 dark:text-gray-400 dark:hover:text-indigo-400 transition duration-150">
+                        <svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M12.039 2c-5.44 0-9.87 4.43-9.87 9.87 0 1.75.46 3.42 1.33 4.87l-.93 3.42 3.51-.92c1.43.78 3.07 1.2 4.96 1.2h.01c5.44 0 9.87-4.43 9.87-9.87s-4.43-9.87-9.87-9.87zm4.5 13.88c-.24.71-1.46 1.25-2.06 1.33-.62.08-1.12.12-1.63.12-1.29 0-2.45-.39-3.42-1.15-.97-.76-1.63-1.85-2.01-3.13-.37-1.28-.42-2.58-.15-3.87s.94-2.31 1.77-3.14c.83-.83 1.94-1.35 3.16-1.55 1.22-.2 2.45-.15 3.61.16 1.16.3 2.15.91 2.92 1.71.77.8 1.25 1.83 1.36 2.95.1.91-.12 1.83-.34 2.73s-.54 1.71-.92 2.41zM14.54 14.77c-.12.08-.25.13-.39.13-.14 0-.27-.05-.39-.13-.77-.5-1.57-1.01-2.46-1.58-.89-.57-1.78-1.24-2.52-1.89-.74-.65-1.25-1.38-1.57-2.18-.32-.8-.45-1.7-.39-2.61.06-.91.3-1.73.69-2.45.39-.72.95-1.29 1.62-1.71.67-.42 1.41-.65 2.21-.69.8-.04 1.6-.04 2.4-.04s1.6.04 2.4.04c.8 0 1.6.04 2.4.04.05 0 .1.01.15.01l.05.01z"/></svg>
+                    </a>
+                </div>
+            </div>
+            
+            <!-- صورة الملف الشخصي -->
+            <div class="w-48 h-48 md:w-56 md:h-56 flex-shrink-0 relative">
+                <img id="profile-image-link" contenteditable="false" data-field="profileImageLink" src="https://i.postimg.cc/fTtN5S4Z/584073500-4258067244521006-2436943860421716330-n.jpg" alt="صورة الملف الشخصي لـ Mostafa M. Ramadan" class="w-full h-full object-cover rounded-full shadow-xl ring-4 ring-indigo-500/50 dark:ring-indigo-400/50 transition duration-150">
+            </div>
+        </header>
+
+        <!-- 2. قسم المهارات التقنية والفنية -->
+        <section id="skills" class="py-16">
+            <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-8 border-r-4 border-indigo-600 pr-3">🛠 المهارات التقنية والفنية</h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+                <!-- المهارة 1 -->
+                <div class="p-4 bg-white dark:bg-gray-800 rounded-xl shadow-lg hover:shadow-xl transition duration-300 transform hover:scale-[1.02]">
+                    <h3 id="skill-title-1" contenteditable="false" data-field="skillTitle1" class="text-xl font-semibold text-indigo-600 dark:text-indigo-400 mb-2">تطوير الواجهة الأمامية (Front-end)</h3>
+                    <p id="skill-desc-1" contenteditable="false" data-field="skillDesc1" class="text-gray-700 dark:text-gray-400">React, JavaScript, HTML5, CSS3, Tailwind CSS</p>
+                </div>
+                <!-- المهارة 2 -->
+                <div class="p-4 bg-white dark:bg-gray-800 rounded-xl shadow-lg hover:shadow-xl transition duration-300 transform hover:scale-[1.02]">
+                    <h3 id="skill-title-2" contenteditable="false" data-field="skillTitle2" class="text-xl font-semibold text-indigo-600 dark:text-indigo-400 mb-2">التصميم الجرافيكي</h3>
+                    <p id="skill-desc-2" contenteditable="false" data-field="skillDesc2" class="text-gray-700 dark:text-gray-400">Adobe Photoshop, Figma, UI/UX Principles</p>
+                </div>
+                <!-- المهارة 3 -->
+                <div class="p-4 bg-white dark:bg-gray-800 rounded-xl shadow-lg hover:shadow-xl transition duration-300 transform hover:scale-[1.02]">
+                    <h3 id="skill-title-3" contenteditable="false" data-field="skillTitle3" class="text-xl font-semibold text-indigo-600 dark:text-indigo-400 mb-2">قواعد البيانات والإدارة</h3>
+                    <p id="skill-desc-3" contenteditable="false" data-field="skillDesc3" class="text-gray-700 dark:text-gray-400">Firebase/Firestore, REST APIs, Git/GitHub</p>
+                </div>
+                <!-- المهارة 4 -->
+                <div class="p-4 bg-white dark:bg-gray-800 rounded-xl shadow-lg hover:shadow-xl transition duration-300 transform hover:scale-[1.02]">
+                    <h3 id="skill-title-4" contenteditable="false" data-field="skillTitle4" class="text-xl font-semibold text-indigo-600 dark:text-indigo-400 mb-2">التجارة الإلكترونية</h3>
+                    <p id="skill-desc-4" contenteditable="false" data-field="skillDesc4" class="text-gray-700 dark:text-gray-400">منصات E-commerce، تحسين الأداء (Optimization)، تكامل الدفع</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. قسم المشاريع الرئيسية -->
+        <section id="projects" class="py-16 border-t border-gray-200 dark:border-gray-700">
+            <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-12 border-r-4 border-indigo-600 pr-3">🚀 المشاريع الرئيسية</h2>
+            <div class="space-y-16">
+                
+                <!-- المشروع الأول -->
+                <div class="bg-white dark:bg-gray-900 rounded-3xl shadow-2xl overflow-hidden md:flex flex-row-reverse">
+                    <!-- الصورة -->
+                    <div class="md:w-1/2 flex-shrink-0">
+                        <img id="project-image-1" contenteditable="false" data-field="projectImage1" src="https://i.postimg.cc/Wbg2Tq93/545605137-4185890565072008-4830939486346422850-n.jpg" alt="صورة المشروع الأول" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='https://placehold.co/800x600/312e81/ffffff?text=Project+Image';">
+                    </div>
+                    <!-- التفاصيل -->
+                    <div class="md:w-1/2 p-8 lg:p-12">
+                        <h3 id="project-title-1" contenteditable="false" data-field="projectTitle1" class="text-3xl font-bold text-gray-900 dark:text-white mb-4">نظام إدارة المحتوى (CMS) المخصص</h3>
+                        <p id="project-desc-1" contenteditable="false" data-field="projectDesc1" class="text-gray-700 dark:text-gray-300 mb-6 leading-relaxed">تطوير لوحة تحكم متقدمة لإدارة محتوى المواقع الكبيرة، تتيح للعميل التحكم الكامل في النصوص والصور والأقسام دون الحاجة إلى تدخل المطور.</p>
+                        
+                        <!-- الشارات التقنية -->
+                        <div class="flex flex-wrap gap-2 mb-8">
+                            <span id="tag-1-1" contenteditable="false" data-field="tag1_1" class="bg-indigo-100 text-indigo-800 text-sm font-medium px-3 py-1 rounded-full dark:bg-indigo-900 dark:text-indigo-300">React</span>
+                            <span id="tag-1-2" contenteditable="false" data-field="tag1_2" class="bg-indigo-100 text-indigo-800 text-sm font-medium px-3 py-1 rounded-full dark:bg-indigo-900 dark:text-indigo-300">Firebase</span>
+                            <span id="tag-1-3" contenteditable="false" data-field="tag1_3" class="bg-indigo-100 text-indigo-800 text-sm font-medium px-3 py-1 rounded-full dark:bg-indigo-900 dark:text-indigo-300">Tailwind CSS</span>
+                        </div>
+
+                        <!-- الروابط -->
+                        <div class="flex items-center space-x-6 space-x-reverse">
+                            <a id="project-link-1" contenteditable="false" data-field="projectLink1" href="#" target="_blank" class="bg-indigo-600 text-white font-semibold py-2 px-6 rounded-full hover:bg-indigo-700 transition duration-300 shadow-md">
+                                زيارة الموقع
+                            </a>
+                            <a id="project-code-link-1" contenteditable="false" data-field="projectCodeLink1" href="#" target="_blank" class="text-indigo-600 dark:text-indigo-400 font-medium hover:underline flex items-center arrow-link">
+                                كود المصدر
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1 transform rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- المشروع الثاني -->
+                <div class="bg-gray-800 dark:bg-gray-900 rounded-3xl shadow-2xl overflow-hidden md:flex">
+                    <!-- التفاصيل -->
+                    <div class="md:w-1/2 p-8 lg:p-12">
+                        <h3 id="project-title-2" contenteditable="false" data-field="projectTitle2" class="text-3xl font-bold text-white mb-4">متجر Macca3 الإلكتروني</h3>
+                        
+                        <!-- واجهة التبويبات (Tabs) -->
+                        <div class="flex space-x-4 space-x-reverse border-b border-gray-600 mb-4">
+                            <button id="tab-overview-btn" onclick="switchProject2Tab('overview')" class="pb-2 text-sm font-medium border-b-2 border-indigo-500 text-indigo-400 transition duration-200">نظرة عامة</button>
+                            <button id="tab-screenshots-btn" onclick="switchProject2Tab('screenshots')" class="pb-2 text-sm font-medium border-b-2 border-transparent text-gray-400 hover:text-indigo-400 hover:border-indigo-400 transition duration-200">لقطات الشاشة</button>
+                        </div>
+                        
+                        <!-- محتوى التبويبات -->
+                        <div id="tab-overview" class="tab-content">
+                            <p id="project-desc-2" contenteditable="false" data-field="projectDesc2" class="text-gray-300 mb-6 leading-relaxed">مشروع متجر إلكتروني متكامل، يركز على تجربة مستخدم سلسة وعمليات دفع آمنة. يتضمن أقساماً لإدارة المنتجات، سلة المشتريات، وواجهة تحكم للمسؤول. تم تصميم الواجهة لخدمة العملاء بالكامل.</p>
+                            
+                            <!-- الشارات التقنية -->
+                            <div class="flex flex-wrap gap-2 mb-8">
+                                <span id="tag-2-1" contenteditable="false" data-field="tag2_1" class="bg-green-700 text-green-100 text-sm font-medium px-3 py-1 rounded-full">Payments Integration</span>
+                                <span id="tag-2-2" contenteditable="false" data-field="tag2_2" class="bg-green-700 text-green-100 text-sm font-medium px-3 py-1 rounded-full">UI/UX</span>
+                                <span id="tag-2-3" contenteditable="false" data-field="tag2_3" class="bg-green-700 text-green-100 text-sm font-medium px-3 py-1 rounded-full">E-commerce Platform</span>
+                                <span id="tag-2-4" contenteditable="false" data-field="tag2_4" class="bg-green-700 text-green-100 text-sm font-medium px-3 py-1 rounded-full">Mobile Optimization</span>
+                            </div>
+                        </div>
+
+                        <div id="tab-screenshots" class="tab-content hidden">
+                            <p id="screenshot-text-1" contenteditable="false" data-field="screenshotText1" class="text-gray-300 mb-4">الواجهة الرئيسية للمتجر مصممة لتكون جذابة ومتوافقة مع جميع الأجهزة.</p>
+                            <p id="screenshot-text-2" contenteditable="false" data-field="screenshotText2" class="text-gray-300 mb-4">عرض لصفحة المنتج مع خيارات التخصيص والدفع السريع.</p>
+                        </div>
+
+                        <!-- الروابط -->
+                        <div class="flex items-center space-x-6 space-x-reverse mt-6">
+                            <a id="project-link-2" contenteditable="false" data-field="projectLink2" href="https://macca3.shop/" target="_blank" class="bg-green-500 text-gray-900 font-semibold py-2 px-6 rounded-full hover:bg-green-400 transition duration-300 shadow-md">
+                                زيارة الموقع
+                            </a>
+                            <a id="project-code-link-2" contenteditable="false" data-field="projectCodeLink2" href="#" target="_blank" class="text-green-500 font-medium hover:underline flex items-center arrow-link">
+                                كود المصدر
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1 transform rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
+                            </a>
+                        </div>
+                    </div>
+                    <!-- الصورة -->
+                    <div class="md:w-1/2 flex-shrink-0">
+                        <img id="project-image-2" contenteditable="false" data-field="projectImage2" src="https://i.postimg.cc/hG7s5gDx/f086dcd0-a5b5-46e9-b458-fb09a275ea21.jpg" alt="صورة المشروع الثاني" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='https://placehold.co/800x600/1e293b/ffffff?text=Project+Image';">
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 4. قسم آراء العملاء (Testimonials) -->
+        <section id="testimonials" class="py-16 border-t border-gray-200 dark:border-gray-700">
+            <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-12 border-r-4 border-indigo-600 pr-3">⭐ آراء العملاء والتوصيات</h2>
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- الرأي 1 -->
+                <div class="bg-indigo-50 dark:bg-gray-800 p-6 rounded-xl shadow-lg border border-indigo-200 dark:border-gray-700">
+                    <p id="testimonial-text-1" contenteditable="false" data-field="testimonialText1" class="text-gray-700 dark:text-gray-300 italic mb-4">"مصطفى يتمتع بحس فني وتقني عالٍ، نفذ متجرنا بتفاصيل دقيقة جداً وفي وقت قياسي. محترف جداً في التعامل."</p>
+                    <p id="testimonial-name-1" contenteditable="false" data-field="testimonialName1" class="font-bold text-indigo-700 dark:text-indigo-400">- محمد أحمد (صاحب متجر Macca3)</p>
+                </div>
+                <!-- الرأي 2 -->
+                <div class="bg-indigo-50 dark:bg-gray-800 p-6 rounded-xl shadow-lg border border-indigo-200 dark:border-gray-700">
+                    <p id="testimonial-text-2" contenteditable="false" data-field="testimonialText2" class="text-gray-700 dark:text-gray-300 italic mb-4">"تصميماته لصفحات الـ React لا تشوبها شائبة، والجودة البصرية تتجاوز التوقعات. متعاون للغاية في مرحلة ما بعد التسليم."</p>
+                    <p id="testimonial-name-2" contenteditable="false" data-field="testimonialName2" class="font-bold text-indigo-700 dark:text-indigo-400">- شركة تطوير برمجيات</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. قسم التواصل (Contact) -->
+        <section id="contact" class="py-16 border-t border-gray-200 dark:border-gray-700 text-center">
+            <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-4">📞 تواصل معي</h2>
+            <p class="text-lg text-gray-700 dark:text-gray-300 mb-6">يسعدني تلقي استفساراتكم وعروض العمل.</p>
+            
+            <div class="space-y-2">
+                <p class="text-xl font-semibold text-gray-800 dark:text-gray-200">
+                    البريد الإلكتروني: <a href="mailto:mostafa9202002@gmail.com" id="contact-email" contenteditable="false" data-field="contactEmail" class="text-indigo-600 dark:text-indigo-400 hover:underline">mostafa9202002@gmail.com</a>
+                </p>
+                <p class="text-xl font-semibold text-gray-800 dark:text-gray-200">
+                    رقم الهاتف: <a href="tel:+201146641942" id="contact-phone" contenteditable="false" data-field="contactPhone" class="text-indigo-600 dark:text-indigo-400 hover:underline">01146641942</a>
+                </p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- التذييل (Footer) -->
+    <footer class="bg-gray-100 dark:bg-gray-900 py-6 text-center border-t border-gray-200 dark:border-gray-700">
+        <p class="text-gray-600 dark:text-gray-400 text-sm">
+            &copy; <span id="footer-year">2025</span> جميع الحقوق محفوظة. <span id="footer-name" contenteditable="false" data-field="footerName">Mostafa M. Ramadan</span>
+        </p>
+    </footer>
+    
+    <!-- مؤشر وضع التحرير -->
+    <div id="edit-mode-indicator" class="fixed bottom-4 right-4 bg-red-600 text-white p-2 rounded-lg shadow-xl font-bold text-sm z-50 hidden transition duration-300">
+        وضع التحرير مُفعّل (للمدير)
+    </div>
+
+
+    <!-- JavaScript لـ Firebase والمصادقة والوظائف الديناميكية -->
+    <script type="module">
+        // Firebase Import
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInWithCustomToken, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, onSnapshot, collection, runTransaction, setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        
+        // إعدادات Firebase العامة
+        setLogLevel('debug');
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        let app, db, auth, userId = null;
+        let isEditModeEnabled = false;
+        const ADMIN_UID_DOC_ID = 'adminSettings'; // وثيقة لتخزين الـ UID الخاص بالمدير
+        const DATA_DOC_ID = 'portfolioData'; // وثيقة لتخزين محتوى الصفحة
+
+        // ----------------------------------------------------
+        // 1. التهيئة والمصادقة (Initialization & Auth)
+        // ----------------------------------------------------
+        async function initializeFirebase() {
+            if (Object.keys(firebaseConfig).length === 0) {
+                console.error("Firebase config is missing or invalid.");
+                return;
+            }
+            try {
+                app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                // تسجيل الدخول باستخدام الرمز المخصص (التسجيل التلقائي في بيئة Canvas)
+                if (initialAuthToken) {
+                    await signInWithCustomToken(auth, initialAuthToken);
+                }
+
+                // مراقبة حالة المصادقة
+                onAuthStateChanged(auth, async (user) => {
+                    if (user) {
+                        userId = user.uid;
+                        // محاولة تعيين المدير إذا لم يكن معيناً
+                        await checkAndSetAdminUID(user.uid);
+                        await setupDataListener();
+                        updateAuthUI(user.email);
+                    } else {
+                        userId = null;
+                        disableEditMode();
+                        updateAuthUI(null);
+                        await setupDataListener(); // لا تزال نحتاج لتحميل البيانات للعرض
+                    }
+                });
+            } catch (error) {
+                console.error("Error initializing Firebase or signing in:", error);
+            }
+        }
+        
+        // ----------------------------------------------------
+        // 2. إدارة المدير والصلاحيات (Admin & Permissions)
+        // ----------------------------------------------------
+        async function checkAndSetAdminUID(currentUID) {
+            const adminDocRef = doc(db, 'artifacts', appId, 'public', 'data', ADMIN_UID_DOC_ID);
+            
+            try {
+                const docSnap = await getDoc(adminDocRef);
+                
+                if (!docSnap.exists() || !docSnap.data().adminUID) {
+                    // إذا لم يتم تعيين مدير بعد، قم بتعيين المستخدم الحالي كمدير
+                    await setDoc(adminDocRef, { adminUID: currentUID, adminEmail: auth.currentUser.email });
+                    console.log("Admin UID set for the first time:", currentUID);
+                }
+                
+                const adminUID = (docSnap.exists() ? docSnap.data().adminUID : currentUID);
+
+                if (currentUID === adminUID) {
+                    enableEditMode(currentUID);
+                } else {
+                    disableEditMode();
+                }
+
+            } catch (error) {
+                console.error("Error checking or setting Admin UID:", error);
+                disableEditMode();
+            }
+        }
+
+        // تمكين وضع التحرير
+        function enableEditMode(adminUID) {
+            isEditModeEnabled = true;
+            document.getElementById('edit-mode-indicator').classList.remove('hidden');
+            
+            document.querySelectorAll('[contenteditable="false"]').forEach(el => {
+                el.contentEditable = 'true';
+                el.classList.add('hover:ring-2', 'hover:ring-blue-400');
+                el.addEventListener('blur', saveContentChange);
+                el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        e.target.blur();
+                    }
+                });
+            });
+        }
+
+        // تعطيل وضع التحرير
+        function disableEditMode() {
+            isEditModeEnabled = false;
+            document.getElementById('edit-mode-indicator').classList.add('hidden');
+            
+            document.querySelectorAll('[contenteditable="true"]').forEach(el => {
+                el.contentEditable = 'false';
+                el.classList.remove('hover:ring-2', 'hover:ring-blue-400');
+                el.removeEventListener('blur', saveContentChange);
+            });
+        }
+        
+        // تحديث واجهة المستخدم للمصادقة
+        function updateAuthUI(email) {
+            const signInBtn = document.getElementById('sign-in-button');
+            const signOutBtn = document.getElementById('sign-out-button');
+            
+            if (email) {
+                signInBtn.classList.add('hidden');
+                signOutBtn.classList.remove('hidden');
+                signOutBtn.textContent = isEditModeEnabled ? 'خروج (المدير)' : 'تسجيل الخروج';
+            } else {
+                signInBtn.classList.remove('hidden');
+                signOutBtn.classList.add('hidden');
+            }
+        }
+        
+        // ----------------------------------------------------
+        // 3. وظائف حفظ وتحميل البيانات (Data Management)
+        // ----------------------------------------------------
+        
+        // البيانات الافتراضية
+        const defaultData = {
+            heroName: "Mostafa M. Ramadan",
+            heroTitle: "مطور ويب / مصمم جرافيك",
+            heroBio: "مطور ويب شغوف بالابتكار والحلول الرقمية، متخصص في بناء واجهات المستخدم الجذابة وتطوير منصات التجارة الإلكترونية. أجمع بين الدقة التقنية للمطور والحس الفني للمصمم لتقديم تجارب مستخدم متميزة وفعالة.",
+            profileImageLink: "https://i.postimg.cc/fTtN5S4Z/584073500-4258067244521006-2436943860421716330-n.jpg",
+            linkedinLink: "#",
+            githubLink: "#",
+            facebookLink: "https://www.facebook.com/MostafaMahamoudRm",
+            
+            skillTitle1: "تطوير الواجهة الأمامية (Front-end)", skillDesc1: "React, JavaScript, HTML5, CSS3, Tailwind CSS",
+            skillTitle2: "التصميم الجرافيكي", skillDesc2: "Adobe Photoshop, Figma, UI/UX Principles",
+            skillTitle3: "قواعد البيانات والإدارة", skillDesc3: "Firebase/Firestore, REST APIs, Git/GitHub",
+            skillTitle4: "التجارة الإلكترونية", skillDesc4: "منصات E-commerce، تحسين الأداء (Optimization)، تكامل الدفع",
+
+            projectTitle1: "نظام إدارة المحتوى (CMS) المخصص", projectDesc1: "تطوير لوحة تحكم متقدمة لإدارة محتوى المواقع الكبيرة، تتيح للعميل التحكم الكامل في النصوص والصور والأقسام دون الحاجة إلى تدخل المطور.",
+            projectImage1: "https://i.postimg.cc/Wbg2Tq93/545605137-4185890565072008-4830939486346422850-n.jpg",
+            projectLink1: "#", projectCodeLink1: "#",
+            tag1_1: "React", tag1_2: "Firebase", tag1_3: "Tailwind CSS",
+            
+            projectTitle2: "متجر Macca3 الإلكتروني", projectDesc2: "مشروع متجر إلكتروني متكامل، يركز على تجربة مستخدم سلسة وعمليات دفع آمنة. يتضمن أقساماً لإدارة المنتجات، سلة المشتريات، وواجهة تحكم للمسؤول. تم تصميم الواجهة لخدمة العملاء بالكامل.",
+            projectImage2: "https://i.postimg.cc/hG7s5gDx/f086dcd0-a5b5-46e9-b458-fb09a275ea21.jpg",
+            projectLink2: "https://macca3.shop/", projectCodeLink2: "#",
+            tag2_1: "Payments Integration", tag2_2: "UI/UX", tag2_3: "E-commerce Platform", tag2_4: "Mobile Optimization",
+            screenshotText1: "الواجهة الرئيسية للمتجر مصممة لتكون جذابة ومتوافقة مع جميع الأجهزة.",
+            screenshotText2: "عرض لصفحة المنتج مع خيارات التخصيص والدفع السريع.",
+
+            testimonialText1: "مصطفى يتمتع بحس فني وتقني عالٍ، نفذ متجرنا بتفاصيل دقيقة جداً وفي وقت قياسي. محترف جداً في التعامل.", testimonialName1: "- محمد أحمد (صاحب متجر Macca3)",
+            testimonialText2: "تصميماته لصفحات الـ React لا تشوبها شائبة، والجودة البصرية تتجاوز التوقعات. متعاون للغاية في مرحلة ما بعد التسليم.", testimonialName2: "- شركة تطوير برمجيات",
+
+            contactEmail: "mostafa9202002@gmail.com", contactPhone: "01146641942",
+            footerName: "Mostafa M. Ramadan"
+        };
+
+        // تهيئة البيانات الافتراضية إذا لم تكن موجودة
+        async function initializeDataIfEmpty() {
+            const dataDocRef = doc(db, 'artifacts', appId, 'public', 'data', DATA_DOC_ID);
+            try {
+                await runTransaction(db, async (transaction) => {
+                    const docSnap = await transaction.get(dataDocRef);
+                    if (!docSnap.exists()) {
+                        transaction.set(dataDocRef, defaultData);
+                        console.log("Initialized default portfolio data.");
+                    }
+                });
+            } catch (e) {
+                console.error("Transaction failed: ", e);
+            }
+        }
+
+        // الاستماع للتغييرات في قاعدة البيانات وتحديث الواجهة
+        function setupDataListener() {
+            const dataDocRef = doc(db, 'artifacts', appId, 'public', 'data', DATA_DOC_ID);
+            onSnapshot(dataDocRef, (docSnap) => {
+                if (docSnap.exists()) {
+                    applyData(docSnap.data());
+                } else {
+                    initializeDataIfEmpty();
+                }
+            }, (error) => {
+                console.error("Error listening to data:", error);
+            });
+        }
+
+        // تطبيق البيانات المحملة من Firestore على العناصر في الصفحة
+        function applyData(data) {
+            // Apply text and link fields
+            document.querySelectorAll('[data-field]').forEach(el => {
+                const fieldName = el.getAttribute('data-field');
+                const value = data[fieldName] || defaultData[fieldName] || '';
+
+                if (el.tagName === 'A') {
+                    // Links and Image sources
+                    el.setAttribute('href', value);
+                } else if (el.tagName === 'IMG') {
+                    el.setAttribute('src', value);
+                } else if (el.id === 'contact-email' || el.id === 'contact-phone') {
+                    // Special handling for contact links
+                    el.textContent = value;
+                    if (el.id === 'contact-email') el.href = `mailto:${value}`;
+                    if (el.id === 'contact-phone') el.href = `tel:+2${value}`;
+                } else {
+                    // Content Editable fields
+                    el.textContent = value;
+                }
+            });
+            // Update Footer Year
+            document.getElementById('footer-year').textContent = new Date().getFullYear();
+        }
+
+        // حفظ التغييرات عند مغادرة حقل التحرير
+        async function saveContentChange(event) {
+            if (!isEditModeEnabled || !db) return;
+
+            const element = event.target;
+            const fieldName = element.getAttribute('data-field');
+            const newValue = element.textContent.trim();
+            
+            const dataDocRef = doc(db, 'artifacts', appId, 'public', 'data', DATA_DOC_ID);
+
+            try {
+                await setDoc(dataDocRef, { [fieldName]: newValue }, { merge: true });
+                console.log(`Field ${fieldName} saved successfully.`);
+            } catch (error) {
+                console.error("Error saving data:", error);
+            }
+        }
+
+        // ----------------------------------------------------
+        // 4. وظائف المصادقة (Auth Functions)
+        // ----------------------------------------------------
+        async function signInWithGoogle() {
+            try {
+                const provider = new GoogleAuthProvider();
+                await signInWithPopup(auth, provider);
+            } catch (error) {
+                console.error("Google Sign In Error:", error);
+                // عرض رسالة خطأ بسيطة للمستخدم إذا أمكن
+            }
+        }
+
+        async function signOutUser() {
+            try {
+                await signOut(auth);
+                // يتم التعامل مع تحديث الواجهة عبر onAuthStateChanged
+            } catch (error) {
+                console.error("Sign Out Error:", error);
+            }
+        }
+        
+        // ----------------------------------------------------
+        // 5. وظائف تبديل التبويبات (Tab Switching)
+        // ----------------------------------------------------
+        window.switchProject2Tab = function(tabName) {
+            const tabs = ['overview', 'screenshots'];
+            tabs.forEach(tab => {
+                const content = document.getElementById(`tab-${tab}`);
+                const button = document.getElementById(`tab-${tab}-btn`);
+                if (tab === tabName) {
+                    content.classList.remove('hidden');
+                    button.classList.remove('border-transparent', 'text-gray-400', 'hover:text-indigo-400', 'hover:border-indigo-400');
+                    button.classList.add('border-indigo-500', 'text-indigo-400');
+                } else {
+                    content.classList.add('hidden');
+                    button.classList.add('border-transparent', 'text-gray-400', 'hover:text-indigo-400', 'hover:border-indigo-400');
+                    button.classList.remove('border-indigo-500', 'text-indigo-400');
+                }
+            });
+        }
+        
+        // ----------------------------------------------------
+        // 6. الوضع الداكن (Dark Mode)
+        // ----------------------------------------------------
+        function checkTheme() {
+            const theme = localStorage.getItem('theme');
+            const isDarkMode = theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches);
+            
+            if (isDarkMode) {
+                document.documentElement.classList.add('dark');
+                document.getElementById('sun-icon').classList.remove('hidden');
+                document.getElementById('moon-icon').classList.add('hidden');
+            } else {
+                document.documentElement.classList.remove('dark');
+                document.getElementById('sun-icon').classList.add('hidden');
+                document.getElementById('moon-icon').classList.remove('hidden');
+            }
+        }
+
+        function toggleTheme() {
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+            } else {
+                document.documentElement.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+            }
+            checkTheme(); // لتحديث الأيقونات بعد التغيير
+        }
+        
+        // ----------------------------------------------------
+        // 7. تحميل وتشغيل التطبيق (App Load)
+        // ----------------------------------------------------
+        window.onload = () => {
+            initializeFirebase();
+            checkTheme();
+            document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
+            // إظهار المحتوى التلقائي للتبويب الأول عند التحميل
+            switchProject2Tab('overview'); 
+        };
+    </script>
+</body>
+</html>
